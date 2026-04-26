@@ -2,6 +2,9 @@ package ufes.soe;
 
 import java.io.IOException;
 import java.util.Properties;
+import java.util.concurrent.TimeUnit;
+
+import javax.swing.plaf.synth.SynthStyle;
 
 import org.apache.kafka.clients.producer.*;
 import org.apache.kafka.common.serialization.StringSerializer;
@@ -22,14 +25,15 @@ public class FlightProducer {
         props.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, FlightSerializer.class.getName());
 
         KafkaProducer<String, Flight> producer = new KafkaProducer<>(props);
+        System.out.println("criou o producer");
 
         String topic = "flight-raw-topic";
 
         try {
             OkHttpClient client = new OkHttpClient();
-
             Request request = new Request.Builder()
                     .url("https://opensky-network.org/api/states/all")
+                    // .header("lhrscopel", "Trabalhosoe1")
                     .build();
 
             try (Response response = client.newCall(request).execute()) {
@@ -46,31 +50,36 @@ public class FlightProducer {
                     System.out.print("Processing and sending flights info to Kafka");
 
                     for (JsonNode flightNode : statesArray) {
-                        String icao24 = flightNode.get(0).asText();
-                        String callsign = flightNode.get(1).asText();
-                        String originCountry = flightNode.get(2).asText();
-                        int timePosition = flightNode.get(3).asInt();
-                        int lastContact = flightNode.get(4).asInt();
-                        float longitude = flightNode.get(5).floatValue();
-                        float latitude = flightNode.get(6).floatValue();
-                        float baroAltitude = flightNode.get(7).floatValue();
-                        boolean onGround = flightNode.get(8).asBoolean();
-                        float velocity = flightNode.get(9).floatValue();
-                        float trueTrack = flightNode.get(10).floatValue();
-                        float verticalRate = flightNode.get(11).floatValue();
+
+                        String icao24 = !flightNode.get(0).isNull() ? flightNode.get(0).asText() : "";
+                        String callsign = !flightNode.get(1).isNull() ? flightNode.get(1).asText() : "";
+                        String originCountry = !flightNode.get(2).isNull() ? flightNode.get(2).asText() : "";
+                        int timePosition = !flightNode.get(3).isNull() ? flightNode.get(3).asInt() : 0;
+                        int lastContact = !flightNode.get(4).isNull() ? flightNode.get(4).asInt() : 0;
+                        float longitude = !flightNode.get(5).isNull() ? flightNode.get(5).floatValue() : 0f;
+                        float latitude = !flightNode.get(6).isNull() ? flightNode.get(6).floatValue() : 0f;
+                        float baroAltitude = !flightNode.get(7).isNull() ? flightNode.get(7).floatValue() : 0f;
+                        boolean onGround = !flightNode.get(8).isNull() && flightNode.get(8).asBoolean();
+                        float velocity = !flightNode.get(9).isNull() ? flightNode.get(9).floatValue() : 0f;
+                        float trueTrack = !flightNode.get(10).isNull() ? flightNode.get(10).floatValue() : 0f;
+                        float verticalRate = !flightNode.get(11).isNull() ? flightNode.get(11).floatValue() : 0f;
 
                         int[] sensors = new int[0];
                         JsonNode sensorsNode = flightNode.get(12);
-                        sensors = new int[sensorsNode.size()];
-                        for (int i = 0; i < sensorsNode.size(); i++) {
-                            sensors[i] = sensorsNode.get(i).asInt();
+                        if (sensorsNode != null && !sensorsNode.isNull() && sensorsNode.isArray()) {
+                            sensors = new int[sensorsNode.size()];
+                            for (int i = 0; i < sensorsNode.size(); i++) {
+                                sensors[i] = sensorsNode.get(i).asInt();
+                            }
                         }
 
-                        float geoAltitude = flightNode.get(13).floatValue();
-                        String sqawk = flightNode.get(14).asText();
-                        boolean spi = flightNode.get(15).asBoolean();
-                        int positionSource = flightNode.get(16).asInt();
-                        int category = flightNode.get(17).asInt();
+                        float geoAltitude = !flightNode.get(13).isNull() ? flightNode.get(13).floatValue() : 0f;
+                        String sqawk = !flightNode.get(14).isNull() ? flightNode.get(14).asText() : "";
+                        boolean spi = !flightNode.get(15).isNull() && flightNode.get(15).asBoolean();
+                        int positionSource = !flightNode.get(16).isNull() ? flightNode.get(16).asInt() : 0;
+                        int category = flightNode.size() > 17 && !flightNode.get(17).isNull()
+                                ? flightNode.get(17).asInt()
+                                : 0;
 
                         Flight flight = new Flight(icao24, callsign, originCountry, timePosition, lastContact,
                                 longitude, latitude, baroAltitude, onGround, velocity, trueTrack, verticalRate, sensors,
