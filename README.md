@@ -5,7 +5,7 @@
 
 - [@liviascopel](https://www.github.com/liviascopel)
 - [@thaisssssssssss](https://www.github.com/thaisssssssssss)
-- [@yuri](https://www.github.com/yuri) (modificar)
+- [@yurimutz](https://www.github.com/yurimutz)
 
 ## Descrição
 

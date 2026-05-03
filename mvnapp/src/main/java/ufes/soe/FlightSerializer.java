@@ -5,25 +5,26 @@ import org.apache.kafka.common.serialization.Serializer;
 
 import java.util.Map;
 
-public class FlightSerializer implements Serializer<Flight>{
+public class FlightSerializer implements Serializer<Flight> {
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     @Override
-    public void configure(Map<String, ?> configs, boolean isKey){}
+    public void configure(Map<String, ?> configs, boolean isKey) {
+    }
 
     @Override
-    public byte[] serialize(String topic, Flight dados){
-        try{
-            if(dados == null){
+    public byte[] serialize(String topico, Flight dados) {
+        try {
+            if (dados == null) {
                 return null;
             }
             return objectMapper.writeValueAsBytes(dados);
-        }
-        catch(Exception e){
+        } catch (Exception e) {
             throw new RuntimeException("Erro ao serializar voo", e);
         }
     }
 
     @Override
-    public void close() {}
+    public void close() {
+    }
 }
