@@ -48,6 +48,8 @@ public class Flight implements Serializable {
         setCategory(category);
     }
 
+    public Flight(){}
+
     public String getIcao24(){
         return icao24;
     }
