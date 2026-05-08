@@ -20,13 +20,12 @@ public class FlightProducer {
     public static void main(String[] args) throws Exception {
 
         Properties props = new Properties();
-        props.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, "localhost:9092");
+        props.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, "localhost:9092,localhost:9094,localhost:9096");
 
         props.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class.getName());
         props.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, FlightSerializer.class.getName());
 
         KafkaProducer<String, Flight> producer = new KafkaProducer<>(props);
-        System.out.println("criou o producer");
 
         String topic = "flight-raw-topic";
 
