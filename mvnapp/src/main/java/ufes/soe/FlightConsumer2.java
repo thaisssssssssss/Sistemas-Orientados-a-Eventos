@@ -11,9 +11,9 @@ import org.apache.kafka.clients.consumer.KafkaConsumer;
 import org.apache.kafka.common.serialization.StringDeserializer;
 
 public class FlightConsumer2 {
-    private static final float ALTITUDE_THRESHOLD_METERS = 12800f;
-    private static final String GROUP_ID = "grupo-alerta-altitude";
-    private static final String TOPIC = "flight-raw-topic";
+    private static final float DESCENT_ALTITUDE_THRESHOLD_METERS = 3048f; // 10000 feet
+    private static final String GROUP_ID = "grupo-alerta-descida";
+    private static final String TOPIC = "flight-alert-topic";
 
     public static void main(String[] args) {
 
@@ -37,10 +37,12 @@ public class FlightConsumer2 {
                 for (ConsumerRecord<String, Flight> record : records) {
                     Flight flight = record.value();
 
-                    if (flight.getGeoAltitude() > ALTITUDE_THRESHOLD_METERS) {
-                        System.out.println("Voo " + flight.getIcao24()
-                                + " - Altitude acima do recomendado: "
-                                + flight.getGeoAltitude());
+                    if (flight.getGeoAltitude() < DESCENT_ALTITUDE_THRESHOLD_METERS
+                            && flight.getVerticalRate() < 0) {
+                        System.out.println("NOTIFICACAO: Aviao " + flight.getIcao24()
+                                + " iniciando processo de descida."
+                                + " Altitude: " + flight.getGeoAltitude() + " m"
+                                + " | Vertical rate: " + flight.getVerticalRate() + " m/s");
                     }
                 }
             }
