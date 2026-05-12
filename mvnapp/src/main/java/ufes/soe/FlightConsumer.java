@@ -11,12 +11,15 @@ import org.apache.kafka.clients.consumer.KafkaConsumer;
 import org.apache.kafka.common.serialization.StringDeserializer;
 
 public class FlightConsumer {
+    private static final float DESCENT_ALTITUDE_THRESHOLD_METERS = 3048f; // 10000 feet
+    private static final String GROUP_ID = "group-complex-alert";
+    private static final String TOPIC = "flight-complex-topic";
 
     public static void main(String[] args) {
 
         Properties props = new Properties();
-        props.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, "localhost:9092");
-        props.put(ConsumerConfig.GROUP_ID_CONFIG, "grupo-teste");
+        props.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, "localhost:9092,localhost:9094,localhost:9096");
+        props.put(ConsumerConfig.GROUP_ID_CONFIG, GROUP_ID);
         props.put(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class.getName());
         props.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, FlightDeserializer.class.getName());
 
@@ -25,8 +28,7 @@ public class FlightConsumer {
 
         KafkaConsumer<String, Flight> consumer = new KafkaConsumer<>(props);
 
-        String topic = "flight-raw-topic";
-        consumer.subscribe(Collections.singletonList(topic));
+        consumer.subscribe(Collections.singletonList(TOPIC));
 
         try {
             while (true) {
@@ -35,9 +37,13 @@ public class FlightConsumer {
                 for (ConsumerRecord<String, Flight> record : records) {
                     Flight flight = record.value();
 
-                    System.out.println("Altitude: " + flight.getGeoAltitude());
-                    System.out.println("Last contact: " + flight.getLastContact());
-                    System.out.println("Pais de origem: " + flight.getOriginCountry());
+                    if (flight.getGeoAltitude() < DESCENT_ALTITUDE_THRESHOLD_METERS
+                            && flight.getVerticalRate() < 0) {
+                        System.out.println("NOTIFICACAO: Aviao " + flight.getIcao24()
+                                + " iniciando processo de descida."
+                                + " Altitude: " + flight.getGeoAltitude() + " m"
+                                + " | Vertical rate: " + flight.getVerticalRate() + " m/s");
+                    }
                 }
             }
         } catch (Exception e) {

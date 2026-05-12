@@ -1,11 +1,20 @@
 package ufes.soe;
 
 import java.io.IOException;
+import java.util.Collections;
+import java.util.Map;
 import java.util.Properties;
+import java.util.concurrent.ExecutionException;
 
+import org.apache.kafka.clients.admin.AdminClient;
+import org.apache.kafka.clients.admin.CreatePartitionsResult;
+import org.apache.kafka.clients.admin.NewPartitions;
+import org.apache.kafka.clients.admin.NewTopic;
+import org.apache.kafka.clients.admin.TopicDescription;
 import org.apache.kafka.clients.producer.KafkaProducer;
 import org.apache.kafka.clients.producer.ProducerConfig;
 import org.apache.kafka.clients.producer.ProducerRecord;
+import org.apache.kafka.common.errors.TopicExistsException;
 import org.apache.kafka.common.serialization.StringSerializer;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -16,19 +25,22 @@ import okhttp3.Request;
 import okhttp3.Response;
 
 public class FlightProducer {
+    private static final String BOOTSTRAP_SERVERS = "localhost:9092,localhost:9094,localhost:9096";
+    private static final String TOPIC = "flight-raw-topic";
+    private static final int TOPIC_PARTITIONS = 3;
+    private static final short TOPIC_REPLICATION_FACTOR = 3;
 
     public static void main(String[] args) throws Exception {
 
         Properties props = new Properties();
-        props.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, "localhost:9092");
+        props.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, BOOTSTRAP_SERVERS);
 
         props.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class.getName());
         props.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, FlightSerializer.class.getName());
 
-        KafkaProducer<String, Flight> producer = new KafkaProducer<>(props);
-        System.out.println("criou o producer");
+        ensureTopic(props, TOPIC);
 
-        String topic = "flight-raw-topic";
+        KafkaProducer<String, Flight> producer = new KafkaProducer<>(props);
 
         try {
             OkHttpClient client = new OkHttpClient();
@@ -86,7 +98,7 @@ public class FlightProducer {
                                 longitude, latitude, baroAltitude, onGround, velocity, trueTrack, verticalRate, sensors,
                                 geoAltitude, sqawk, spi, positionSource, category);
 
-                        ProducerRecord<String, Flight> record = new ProducerRecord<>(topic, icao24, flight);
+                        ProducerRecord<String, Flight> record = new ProducerRecord<>(TOPIC, icao24, flight);
 
                         producer.send(record, (metadata, exception) -> {
                             if (exception == null) {
@@ -106,6 +118,21 @@ public class FlightProducer {
 
         } finally {
             producer.close();
+        }
+    }
+
+    private static void ensureTopic(Properties props, String topic) throws Exception {
+        try (AdminClient admin = AdminClient.create(props)) {
+            try {
+                admin.createTopics(Collections.singletonList(
+                        new NewTopic(topic, TOPIC_PARTITIONS, TOPIC_REPLICATION_FACTOR))).all().get();
+                System.out.println("Topico criado: " + topic + " com " + TOPIC_PARTITIONS + " particoes.");
+                return;
+            } catch (ExecutionException e) {
+                if (!(e.getCause() instanceof TopicExistsException)) {
+                    throw e;
+                }
+            }
         }
     }
 }
