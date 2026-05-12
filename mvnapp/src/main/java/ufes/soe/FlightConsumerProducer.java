@@ -23,16 +23,16 @@ import org.apache.kafka.common.errors.TopicExistsException;
 import org.apache.kafka.common.serialization.StringSerializer;
 import org.apache.kafka.common.serialization.StringDeserializer;
 
-public class FlightConsumer1 {
+public class FlightConsumerProducer {
     private static final long LAST_CONTACT_THRESHOLD_SECONDS = 60; // 1 min
     private static final float ALTITUDE_THRESHOLD_METERS = 12800f; // 42000 feet
     private static final float VELOCITY_THRESHOLD = 250f; // 900km/h
     private static final float DESCENT_ALTITUDE_THRESHOLD_METERS = 3048f; // 10000 feet
 
     private static final String BOOTSTRAP_SERVERS = "localhost:9092,localhost:9094,localhost:9096";
-    private static final String GROUP_ID = "grupo-alerta-contato";
+    private static final String GROUP_ID = "group-simple-alert";
     private static final String INPUT_TOPIC = "flight-raw-topic";
-    private static final String OUTPUT_TOPIC = "flight-alert-topic";
+    private static final String OUTPUT_TOPIC = "flight-complex-topic";
     private static final int TOPIC_PARTITIONS = 3;
     private static final short TOPIC_REPLICATION_FACTOR = 3;
 
@@ -131,18 +131,6 @@ public class FlightConsumer1 {
                 if (!(e.getCause() instanceof TopicExistsException)) {
                     throw e;
                 }
-            }
-
-            TopicDescription description = admin.describeTopics(Collections.singletonList(topic))
-                    .allTopicNames()
-                    .get()
-                    .get(topic);
-
-            if (description.partitions().size() < TOPIC_PARTITIONS) {
-                CreatePartitionsResult result = admin.createPartitions(Map.of(
-                        topic, NewPartitions.increaseTo(TOPIC_PARTITIONS)));
-                result.all().get();
-                System.out.println("Topico " + topic + " aumentado para " + TOPIC_PARTITIONS + " particoes.");
             }
         }
     }

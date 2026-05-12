@@ -10,10 +10,10 @@ import org.apache.kafka.clients.consumer.ConsumerRecords;
 import org.apache.kafka.clients.consumer.KafkaConsumer;
 import org.apache.kafka.common.serialization.StringDeserializer;
 
-public class FlightConsumer2 {
+public class FlightConsumer {
     private static final float DESCENT_ALTITUDE_THRESHOLD_METERS = 3048f; // 10000 feet
-    private static final String GROUP_ID = "grupo-alerta-descida";
-    private static final String TOPIC = "flight-alert-topic";
+    private static final String GROUP_ID = "group-complex-alert";
+    private static final String TOPIC = "flight-complex-topic";
 
     public static void main(String[] args) {
 

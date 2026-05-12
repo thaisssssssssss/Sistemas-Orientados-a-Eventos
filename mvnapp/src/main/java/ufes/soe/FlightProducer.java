@@ -133,18 +133,6 @@ public class FlightProducer {
                     throw e;
                 }
             }
-
-            TopicDescription description = admin.describeTopics(Collections.singletonList(topic))
-                    .allTopicNames()
-                    .get()
-                    .get(topic);
-
-            if (description.partitions().size() < TOPIC_PARTITIONS) {
-                CreatePartitionsResult result = admin.createPartitions(Map.of(
-                        topic, NewPartitions.increaseTo(TOPIC_PARTITIONS)));
-                result.all().get();
-                System.out.println("Topico " + topic + " aumentado para " + TOPIC_PARTITIONS + " particoes.");
-            }
         }
     }
 }
