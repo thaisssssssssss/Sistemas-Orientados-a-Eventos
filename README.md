@@ -89,6 +89,8 @@ kafka-topics.sh --create --topic flight-raw-topic --bootstrap-server localhost:9
 kafka-topics.sh --create --topic flight-complex-topic --bootstrap-server localhost:9092
 ```
 ### 3. Rodar o produtor e o consumidor
+```
 mvn exec:java -Dexec.mainClass="ufes.soe.FlightProducer"
 mvn exec:java -Dexec.mainClass="ufes.soe.FlightConsumerProducer"
 mvn exec:java -Dexec.mainClass="ufes.soe.FlightConsumer"
+```
