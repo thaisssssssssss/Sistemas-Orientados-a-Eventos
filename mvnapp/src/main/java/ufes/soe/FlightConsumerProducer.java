@@ -3,15 +3,11 @@ package ufes.soe;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Collections;
-import java.util.Map;
 import java.util.Properties;
 import java.util.concurrent.ExecutionException;
 
 import org.apache.kafka.clients.admin.AdminClient;
-import org.apache.kafka.clients.admin.CreatePartitionsResult;
-import org.apache.kafka.clients.admin.NewPartitions;
 import org.apache.kafka.clients.admin.NewTopic;
-import org.apache.kafka.clients.admin.TopicDescription;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.apache.kafka.clients.consumer.ConsumerRecords;
@@ -57,6 +53,7 @@ public class FlightConsumerProducer {
         KafkaConsumer<String, Flight> consumer = new KafkaConsumer<>(consumerProps);
         KafkaProducer<String, Flight> producer = new KafkaProducer<>(producerProps);
 
+        //subscription to topic INPUT_TOPIC
         consumer.subscribe(Collections.singletonList(INPUT_TOPIC));
 
         try {

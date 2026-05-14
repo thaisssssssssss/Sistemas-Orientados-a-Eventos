@@ -34,8 +34,11 @@ O sistema coleta informações de voos em tempo real, publica eventos no Kafka e
 
 ## Funcionalidades
 
-### Eventos primitivos
-
+ * Produção de eventos de voo para tópicos Kafka.
+ * Processamento assíncrono de mensagens utilizando Apache Kafka.
+ * Serialização e desserialização de objetos Flight para envio e consumo de mensagens.
+ * Consumo de eventos de voo em tempo real através de consumidores Kafka.
+ * Estrutura preparada para geração de alertas e processamento de eventos complexos.
 
 
 ---
@@ -82,7 +85,10 @@ docker-compose up -d
 ```
 ### 2. Criar o tópico
 ```
-kafka-topics.sh --create --topic opensky-events --bootstrap-server localhost:9092
-kafka-topics.sh --create --topic opensky-alerts --bootstrap-server localhost:9092
+kafka-topics.sh --create --topic flight-raw-topic --bootstrap-server localhost:9092
+kafka-topics.sh --create --topic flight-complex-topic --bootstrap-server localhost:9092
 ```
 ### 3. Rodar o produtor e o consumidor
+mvn exec:java -Dexec.mainClass="ufes.soe.FlightProducer"
+mvn exec:java -Dexec.mainClass="ufes.soe.FlightConsumerProducer"
+mvn exec:java -Dexec.mainClass="ufes.soe.FlightConsumer"
