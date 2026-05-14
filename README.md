@@ -1,7 +1,7 @@
 # Sistema de Monitoramento de Voos (OpenSky + Kafka)
 
 
-## Authors
+## Autores
 
 - [@liviascopel](https://www.github.com/liviascopel)
 - [@thaisssssssssss](https://www.github.com/thaisssssssssss)
