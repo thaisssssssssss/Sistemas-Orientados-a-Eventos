@@ -47,21 +47,21 @@ O sistema coleta informações de voos em tempo real, publica eventos no Kafka e
 
 O sistema detecta:
 
-1. **Velocidade acima de limite**
-   - Ex: > 300 m/s
-
-2. **Altitude baixa**
-   - Ex: < 1000 metros
-
-3. **Mudança brusca de altitude**
-   - Variação significativa entre eventos
+1. **Tempo sem contato**
+   - Ex: 60 seg desde o último contato
+   - 
+2. **Altitude acima da recomendada**
+   - Ex: > 42.000 pés
+   - 
+3. **Velocidade acima do recomendado**
+   - Ex: > 900 km/h
 
 ---
 
-### Evento derivado (obrigatório)
+### Evento complexo
 
-- **Comportamento anômalo de voo**
-  - Ex: queda contínua de altitude em múltiplos eventos
+- **Alerta de chegada de voo**
+  - Ex: Voo com altitude < 10000 pés e vertical rate < 0
 
 Esses eventos são publicados em um novo tópico Kafka.
 
@@ -69,10 +69,7 @@ Esses eventos são publicados em um novo tópico Kafka.
 
 ## Simulação de tempo real
 
-O sistema realiza requisições periódicas à API (polling), simulando fluxo contínuo de eventos.
-
-- Intervalo configurável (ex: 5 segundos)
-- Alternativamente, pode usar dados simulados
+O sistema realiza requisições à API (polling), simulando fluxo contínuo de eventos.
 
 ---
 
