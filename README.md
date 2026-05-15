@@ -48,11 +48,11 @@ O sistema coleta informações de voos em tempo real, publica eventos no Kafka e
 O sistema detecta:
 
 1. **Tempo sem contato**
-   - Ex: 60 seg desde o último contato
-   - 
+   - Ex: 60 segundos desde o último contato
+     
 2. **Altitude acima da recomendada**
    - Ex: > 42.000 pés
-   - 
+     
 3. **Velocidade acima do recomendado**
    - Ex: > 900 km/h
 
