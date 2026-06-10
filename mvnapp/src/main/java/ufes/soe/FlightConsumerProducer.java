@@ -60,7 +60,7 @@ public class FlightConsumerProducer {
             while (true) {
                 ConsumerRecords<String, Flight> records = consumer.poll(Duration.ofMillis(100));
 
-                for (ConsumerRecord<String, Flight> record : records) {
+                records.forEach(record -> {
                     Flight flight = record.value();
 
                     // ALERTA DE TEMPO SEM CONTATO
@@ -107,7 +107,7 @@ public class FlightConsumerProducer {
                             }
                         });
                     }
-                }
+                });
             }
         } catch (Exception e) {
             System.err.println("Erro no consumidor: " + e.getMessage());

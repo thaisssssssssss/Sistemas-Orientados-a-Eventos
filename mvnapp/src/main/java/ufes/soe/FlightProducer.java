@@ -58,8 +58,7 @@ public class FlightProducer {
                 if (statesArray != null) {
                     System.out.print("Processing and sending flights info to Kafka");
 
-                    for (JsonNode flightNode : statesArray) {
-
+                    statesArray.forEach(flightNode -> {
                         String icao24 = !flightNode.get(0).isNull() ? flightNode.get(0).asText() : "";
                         String callsign = !flightNode.get(1).isNull() ? flightNode.get(1).asText() : "";
                         String originCountry = !flightNode.get(2).isNull() ? flightNode.get(2).asText() : "";
@@ -107,11 +106,9 @@ public class FlightProducer {
                             }
                         });
 
-                    }
+                    });
                 }
-
             }
-
         } finally {
             producer.close();
         }

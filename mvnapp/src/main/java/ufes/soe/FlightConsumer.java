@@ -34,7 +34,7 @@ public class FlightConsumer {
             while (true) {
                 ConsumerRecords<String, Flight> records = consumer.poll(Duration.ofMillis(100));
 
-                for (ConsumerRecord<String, Flight> record : records) {
+                records.forEach(record -> {
                     Flight flight = record.value();
 
                     if (flight.getGeoAltitude() < DESCENT_ALTITUDE_THRESHOLD_METERS
@@ -44,7 +44,7 @@ public class FlightConsumer {
                                 + " Altitude: " + flight.getGeoAltitude() + " m"
                                 + " | Vertical rate: " + flight.getVerticalRate() + " m/s");
                     }
-                }
+                });
             }
         } catch (Exception e) {
             System.err.println("Erro no consumidor: " + e.getMessage());
