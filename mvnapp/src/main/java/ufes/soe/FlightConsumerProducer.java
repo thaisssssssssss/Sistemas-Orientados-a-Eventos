@@ -9,15 +9,14 @@ import java.util.concurrent.ExecutionException;
 import org.apache.kafka.clients.admin.AdminClient;
 import org.apache.kafka.clients.admin.NewTopic;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
-import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.apache.kafka.clients.consumer.ConsumerRecords;
 import org.apache.kafka.clients.consumer.KafkaConsumer;
 import org.apache.kafka.clients.producer.KafkaProducer;
 import org.apache.kafka.clients.producer.ProducerConfig;
 import org.apache.kafka.clients.producer.ProducerRecord;
 import org.apache.kafka.common.errors.TopicExistsException;
-import org.apache.kafka.common.serialization.StringSerializer;
 import org.apache.kafka.common.serialization.StringDeserializer;
+import org.apache.kafka.common.serialization.StringSerializer;
 
 public class FlightConsumerProducer {
     private static final long LAST_CONTACT_THRESHOLD_SECONDS = 60; // 1 min
@@ -59,8 +58,8 @@ public class FlightConsumerProducer {
         try {
             while (true) {
                 ConsumerRecords<String, Flight> records = consumer.poll(Duration.ofMillis(100));
-
-                for (ConsumerRecord<String, Flight> record : records) {
+                // Lambda expression implementada
+                records.forEach((record) -> {
                     Flight flight = record.value();
 
                     // ALERTA DE TEMPO SEM CONTATO
@@ -107,7 +106,7 @@ public class FlightConsumerProducer {
                             }
                         });
                     }
-                }
+                });
             }
         } catch (Exception e) {
             System.err.println("Erro no consumidor: " + e.getMessage());

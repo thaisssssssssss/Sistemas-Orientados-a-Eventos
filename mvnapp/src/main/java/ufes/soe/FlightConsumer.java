@@ -5,7 +5,6 @@ import java.util.Collections;
 import java.util.Properties;
 
 import org.apache.kafka.clients.consumer.ConsumerConfig;
-import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.apache.kafka.clients.consumer.ConsumerRecords;
 import org.apache.kafka.clients.consumer.KafkaConsumer;
 import org.apache.kafka.common.serialization.StringDeserializer;
@@ -33,8 +32,8 @@ public class FlightConsumer {
         try {
             while (true) {
                 ConsumerRecords<String, Flight> records = consumer.poll(Duration.ofMillis(100));
-
-                for (ConsumerRecord<String, Flight> record : records) {
+                //Lambda expression implementada
+                records.forEach((record) -> {
                     Flight flight = record.value();
 
                     if (flight.getGeoAltitude() < DESCENT_ALTITUDE_THRESHOLD_METERS
@@ -44,7 +43,7 @@ public class FlightConsumer {
                                 + " Altitude: " + flight.getGeoAltitude() + " m"
                                 + " | Vertical rate: " + flight.getVerticalRate() + " m/s");
                     }
-                }
+                });
             }
         } catch (Exception e) {
             System.err.println("Erro no consumidor: " + e.getMessage());
