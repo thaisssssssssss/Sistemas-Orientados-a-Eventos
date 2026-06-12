@@ -3,9 +3,10 @@ package ufes.soe;
 import java.time.Duration;
 import java.util.Collections;
 import java.util.Properties;
+import java.util.List;
+import java.util.ArrayList;
 
 import org.apache.kafka.clients.consumer.ConsumerConfig;
-import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.apache.kafka.clients.consumer.ConsumerRecords;
 import org.apache.kafka.clients.consumer.KafkaConsumer;
 import org.apache.kafka.common.serialization.StringDeserializer;
@@ -45,17 +46,6 @@ public class FlightConsumer {
                                         + " iniciando processo de descida."
                                         + " Altitude: " + flight.getGeoAltitude() + " m"
                                         + " | Vertical rate: " + flight.getVerticalRate() + " m/s"));
-//                for (ConsumerRecord<String, Flight> record : records) {
-//                    Flight flight = record.value();
-//
-//                    if (flight.getGeoAltitude() < DESCENT_ALTITUDE_THRESHOLD_METERS
-//                            && flight.getVerticalRate() < 0) {
-//                        System.out.println("NOTIFICACAO: Aviao " + flight.getIcao24()
-//                                + " iniciando processo de descida."
-//                                + " Altitude: " + flight.getGeoAltitude() + " m"
-//                                + " | Vertical rate: " + flight.getVerticalRate() + " m/s");
-//                    }
-//                }
             }
         } catch (Exception e) {
             System.err.println("Erro no consumidor: " + e.getMessage());
