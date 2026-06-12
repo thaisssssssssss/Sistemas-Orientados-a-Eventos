@@ -5,11 +5,12 @@ import java.time.Instant;
 import java.util.Collections;
 import java.util.Properties;
 import java.util.concurrent.ExecutionException;
+import java.util.List;
+import java.util.ArrayList;
 
 import org.apache.kafka.clients.admin.AdminClient;
 import org.apache.kafka.clients.admin.NewTopic;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
-import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.apache.kafka.clients.consumer.ConsumerRecords;
 import org.apache.kafka.clients.consumer.KafkaConsumer;
 import org.apache.kafka.clients.producer.KafkaProducer;
@@ -64,8 +65,6 @@ public class FlightConsumerProducer {
                 records.forEach(record -> flights.add(record.value()));
 
                 flights.stream().forEach(flight -> {
-                    // for (ConsumerRecord<String, Flight> record : records) {
-                    // Flight flight = record.value();
 
                     // ALERTA DE TEMPO SEM CONTATO
                     long currentTimestamp = Instant.now().getEpochSecond();
@@ -112,55 +111,6 @@ public class FlightConsumerProducer {
                         });
                     }
                 });
-
-//                for (ConsumerRecord<String, Flight> record : records) {
-//                    Flight flight = record.value();
-//
-//                    // ALERTA DE TEMPO SEM CONTATO
-//                    long currentTimestamp = Instant.now().getEpochSecond();
-//                    long secondsSinceLastContact = currentTimestamp - flight.getLastContact();
-//
-//                    if (secondsSinceLastContact > LAST_CONTACT_THRESHOLD_SECONDS) {
-//                        System.out.println("Voo " + flight.getIcao24()
-//                                + " - Tempo desde o ultimo contato: "
-//                                + secondsSinceLastContact
-//                                + " segundos. Favor entrar em contato com o piloto");
-//                    }
-//
-//                    // ALERTA DE ALTITUDE
-//                    if (flight.getBaroAltitude() > ALTITUDE_THRESHOLD_METERS) {
-//                        System.out.println("Voo " + flight.getIcao24()
-//                                + " - Altitude acima do recomendado: "
-//                                + flight.getBaroAltitude());
-//                    }
-//
-//                    // ALERTA DE VELOCIDADE
-//                    if (flight.getVelocity() > VELOCITY_THRESHOLD) {
-//                        System.out.println("Voo " + flight.getIcao24()
-//                                + " - Velocidade acima do recomendado: "
-//                                + flight.getVelocity());
-//                    }
-//
-//                    // PRODUZ PARA CONSUMIDOR 2
-//                    boolean shouldForward = flight.getGeoAltitude() < DESCENT_ALTITUDE_THRESHOLD_METERS
-//                            && flight.getVerticalRate() < 0;
-//
-//                    if (shouldForward) {
-//                        ProducerRecord<String, Flight> outputRecord = new ProducerRecord<>(
-//                                OUTPUT_TOPIC, flight.getIcao24(), flight);
-//                        producer.send(outputRecord, (metadata, exception) -> {
-//                            if (exception == null) {
-//                                System.out.println("Encaminhado para " + OUTPUT_TOPIC
-//                                        + ": " + flight.getIcao24()
-//                                        + " | partition=" + metadata.partition()
-//                                        + " offset=" + metadata.offset());
-//                            } else {
-//                                System.err.println("Erro ao encaminhar voo "
-//                                        + flight.getIcao24() + ": " + exception.getMessage());
-//                            }
-//                        });
-//                    }
-//                }
             }
         } catch (Exception e) {
             System.err.println("Erro no consumidor: " + e.getMessage());
