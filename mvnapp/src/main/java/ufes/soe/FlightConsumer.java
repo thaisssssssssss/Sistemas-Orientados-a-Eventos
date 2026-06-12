@@ -34,17 +34,28 @@ public class FlightConsumer {
             while (true) {
                 ConsumerRecords<String, Flight> records = consumer.poll(Duration.ofMillis(100));
 
-                for (ConsumerRecord<String, Flight> record : records) {
-                    Flight flight = record.value();
+                List<Flight> flights = new ArrayList<>();
+                records.forEach(record -> flights.add(record.value()));
 
-                    if (flight.getGeoAltitude() < DESCENT_ALTITUDE_THRESHOLD_METERS
-                            && flight.getVerticalRate() < 0) {
-                        System.out.println("NOTIFICACAO: Aviao " + flight.getIcao24()
-                                + " iniciando processo de descida."
-                                + " Altitude: " + flight.getGeoAltitude() + " m"
-                                + " | Vertical rate: " + flight.getVerticalRate() + " m/s");
-                    }
-                }
+                flights.stream()
+                        .filter(flight ->
+                                flight.getGeoAltitude() < DESCENT_ALTITUDE_THRESHOLD_METERS && flight.getVerticalRate() < 0)
+                        .forEach(flight ->
+                                System.out.println("NOTIFICACAO: Aviao " + flight.getIcao24()
+                                        + " iniciando processo de descida."
+                                        + " Altitude: " + flight.getGeoAltitude() + " m"
+                                        + " | Vertical rate: " + flight.getVerticalRate() + " m/s"));
+//                for (ConsumerRecord<String, Flight> record : records) {
+//                    Flight flight = record.value();
+//
+//                    if (flight.getGeoAltitude() < DESCENT_ALTITUDE_THRESHOLD_METERS
+//                            && flight.getVerticalRate() < 0) {
+//                        System.out.println("NOTIFICACAO: Aviao " + flight.getIcao24()
+//                                + " iniciando processo de descida."
+//                                + " Altitude: " + flight.getGeoAltitude() + " m"
+//                                + " | Vertical rate: " + flight.getVerticalRate() + " m/s");
+//                    }
+//                }
             }
         } catch (Exception e) {
             System.err.println("Erro no consumidor: " + e.getMessage());
