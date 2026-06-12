@@ -77,12 +77,9 @@ public class FlightProducer {
                         JsonNode sensorsNode = flightNode.get(12);
                         if (sensorsNode != null && !sensorsNode.isNull() && sensorsNode.isArray()) {
                             sensors = new int[sensorsNode.size()];
-                            sensors = StreamSupport.stream(sensorsNode.spliterator(), false)
-                                    .mapToInt(JsonNode::asInt)
-                                    .toArray();
-//                            for (int i = 0; i < sensorsNode.size(); i++) {
-//                                sensors[i] = sensorsNode.get(i).asInt();
-//                            }
+                            for (int i = 0; i < sensorsNode.size(); i++) {
+                                sensors[i] = sensorsNode.get(i).asInt();
+                            }
                         }
 
                         float geoAltitude = !flightNode.get(13).isNull() ? flightNode.get(13).floatValue() : 0f;
